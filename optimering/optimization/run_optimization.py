@@ -26,9 +26,6 @@ RUN_2D = True
 def area_peak(result, column):
     """Highest quarter for the whole area in the W90 outcome, in kW.
 
-    Example:
-        area_peak(result, "power")         -> peak before optimisation
-        area_peak(result, "optimized_kw")  -> peak after optimisation
     """
     margin = result["w90"] - result["power"]
     return (result[column] + margin).groupby(result["time"]).sum().max()

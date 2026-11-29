@@ -16,9 +16,6 @@ def load_load_forecast(path):
     Times with an offset are converted to Swedish time. Times without an
     offset are read as Swedish local time. A file that mixes both is an error.
 
-    Example:
-        "2026-12-01T08:00:00+01:00" -> 2026-12-01 08:00:00+01:00
-        "2026-12-01 08:00:00"       -> 2026-12-01 08:00:00+01:00
     """
 
     #Get forecast

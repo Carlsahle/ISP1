@@ -16,8 +16,8 @@ EVALUATE_START = datetime.date(2026, 9, 18)
 EVALUATE_END = datetime.date(2026, 11, 17)
 
 # Choose what to run.
-RUN_FORECAST = True
-RUN_EVALUATION = False
+RUN_FORECAST = False
+RUN_EVALUATION = True
 
 if RUN_FORECAST:
     forecast = forecast_price_2d(FORECAST_DAY)
