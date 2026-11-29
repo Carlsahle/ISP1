@@ -1,11 +1,28 @@
-"""Optimise the companies' load: lowest peak (14d) or lowest cost (2d)
+"""Optimise the companies' load: lowest peak (14d) or lowest cost (2d).
 
-    Goal: Minimize the power peaks
+Notation: i = company, t = quarter, f = forecast power (kW), m = w90 - power,
+x = optimised power (kW, chosen by the solver), P = area peak in the W90 outcome.
+
+Constraints (build_load_model):
+    (1) (1 - FLEX)*f <= x <= (1 + FLEX)*f     max 15 % change; f = 0 gives x = 0
+    (2) sum_t x[i,t] = sum_t f[i,t]           each company keeps its own daily energy
+    (3) sum_i (x[i,t] + m[i,t]) <= P          P lies above every quarter
+
+Objectives:
+    14d: min  P + EPSILON * sum|x - f|
+    2d:  min  sum_t price*0.25*sum_i x  +  PEAK_COST*P  +  OVER_LIMIT_PENALTY*over  +  EPSILON * sum|x - f|
+         with P - over <= A_MAX_KW
+
+Linear tricks: minimising P makes it equal to the highest quarter. |x - f| is a helper
+variable d with d >= x - f and d >= f - x. The small EPSILON term picks, among equally
+good solutions, the one that moves the least load.
 """
 
 import pulp
 
-from optimering.optimization.config import A_MAX_KW, EPSILON, FLEX, PEAK_COST_SEK_PER_KW
+from optimering.optimization.config import (
+    A_MAX_KW, EPSILON, FLEX, OVER_LIMIT_PENALTY, PEAK_COST_SEK_PER_KW,
+)
 
 
 def build_load_model(forecast, name):
@@ -32,7 +49,7 @@ def build_load_model(forecast, name):
     #Create optimization variables for each company per quarter
     for k in forecast.index:
 
-        # Allow the optimized absolute power to vary within the FLEX limit
+        # Allow the optimized power to vary within the FLEX limit
         # (1 - FLEX) * f <= x <= (1 + FLEX) * f
         x[k] = problem.add_variable(f"x_{k}", lowBound=(1 - FLEX) * f[k], upBound=(1 + FLEX) * f[k])
 
@@ -104,13 +121,21 @@ def optimize_cost(forecast, price, a_max_kw=A_MAX_KW):
     # Create the optimization model with the shared constraints
     problem, x, deviation, peak = build_load_model(forecast, "cost_2d")
 
-    # Set the maximum allowed total peak power
-    problem += peak <= a_max_kw, "peak_limit"
+    # P - over <= A_MAX, over is heavily penalised.
+    # A soft limit keeps the problem solvable on days the peak cannot get below A_MAX.
+    over_limit = problem.add_variable("over_limit", lowBound=0)
+    problem += peak - over_limit <= a_max_kw, "peak_limit"
 
     # Calculate total energy cost using price, power and quarter length (0.25 hours)
     energy_cost = pulp.lpSum(row_price[k] * 0.25 * x[k] for k in forecast.index)
 
-    # Minimize energy cost, peak cost and unnecessary load changes
-    problem += energy_cost + PEAK_COST_SEK_PER_KW * peak + EPSILON * pulp.lpSum(deviation.values())
+    # Minimize energy cost, peak cost, kW over the limit and unnecessary load changes
+    problem += (energy_cost + PEAK_COST_SEK_PER_KW * peak
+                + OVER_LIMIT_PENALTY * over_limit + EPSILON * pulp.lpSum(deviation.values()))
 
-    return solve_load_model(problem, forecast, x)
+    result = solve_load_model(problem, forecast, x)
+
+    # Warn if the peak could not be kept under the limit
+    if over_limit.value() > 1e-6:
+        print(f"Warning: the peak is {over_limit.value():.2f} kW over A_MAX ({a_max_kw} kW)")
+    return result

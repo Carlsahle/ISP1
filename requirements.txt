@@ -4,4 +4,4 @@ scikit-learn
 openpyxl
 requests
 numpy
-pulp[highs]
+pulp[highs]>=4.3
