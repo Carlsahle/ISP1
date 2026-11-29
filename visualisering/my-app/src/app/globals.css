@@ -339,3 +339,23 @@ hr {
 .login-footer a:hover {
   color: white;
 }
+
+.landing-section-wrapper {
+  margin-top: 60px;
+}
+
+.landing-section-wrapper p {
+  font-size: 18px;
+  color: #94a3b8;
+  line-height: 1.6;
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-size: 32px;
+  font-weight: bold;
+  color: white;
+  margin-top: 0;
+  margin-bottom: 20px;
+}
