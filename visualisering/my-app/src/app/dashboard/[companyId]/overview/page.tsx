@@ -1,8 +1,20 @@
 import EffectLineChart from "../../components/charts/EffectLineChart";
 import EffectBarChart from "../../components/charts/EffectBarChart";
 import { readForecast } from "@/lib/readForecast";
+import { connection }  from "next/server";
 
-export default function Overview(){
+export const instant = false; // Hanterar Next.js Instant Shell-prerendering 
+
+export default async function Overview(){
+    await connection();
+    const companyData48h = await readForecast("All", "48h_20240311.csv", "48h_20240312.csv")
+    
+
+    const now = new Date();
+    const totalMinutes = now.getHours()*60+now.getMinutes();
+    const index = Math.min(Math.round(totalMinutes/15),95); // Tar värdet från csv-fil 1, index < 96
+    const currentForecast = companyData48h[index];
+    
     return(
         <div className="dashboard-content">
             <h1>Vårt område</h1>
@@ -12,7 +24,7 @@ export default function Overview(){
                 <section className="data-card">
                     <h2>Effektbehov</h2>
                     <p>Aktuellt effektbehov</p>
-                    <h3>8,4 MW</h3>
+                    <h3>{currentForecast.w90.toFixed(2)} kW</h3>
                 </section>
 
                 <section className="data-card">
@@ -25,7 +37,7 @@ export default function Overview(){
             <section className="data-cards">
                 <section className="data-card">
                     <h2> Effektbehov över tid </h2>
-                    <EffectLineChart data48h={[]} data14d={[]} index={0} />
+                    <EffectLineChart data48h={companyData48h} data14d={[]} currentTimeIndex={index}/>
                 </section>
             </section>
 

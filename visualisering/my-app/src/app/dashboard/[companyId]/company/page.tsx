@@ -35,6 +35,7 @@ export default async function CompanyPage({
   const totalMinutes = now.getHours()*60 + now.getMinutes();
   const index = Math.min(Math.round(totalMinutes/15),95); // Tar värdet från csv-fil 1, index < 96
   const currentForecast = companyData48h[index];
+
   return (
     <div className="dashboard-content">
       <h1>Mitt företag – {companyName} ({companyId})</h1>
@@ -54,7 +55,7 @@ export default async function CompanyPage({
 
       <section className="data-cards">
         <section className="data-card" >
-          <EffectLineChart data48h={companyData48h} data14d={[]} index={index} />
+          <EffectLineChart data48h={companyData48h} data14d={[]} currentTimeIndex={index} />
         </section>
       </section>
     </div>

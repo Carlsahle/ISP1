@@ -12,7 +12,7 @@ type Measurment = {
 type EffectLineChartProps = {
     data48h: Measurment[];
     data14d: Measurment[];
-    index: number;
+    currentTimeIndex: number;
 }
 
 
@@ -51,7 +51,6 @@ export default function EffectLineChart(props: EffectLineChartProps){
             </option>
         )
     }
-
     return(
         <div>
             <select onChange={(event) => setPeriod(event.target.value)}>
@@ -78,6 +77,7 @@ export default function EffectLineChart(props: EffectLineChartProps){
             
             <ResponsiveContainer width={"100%"} height={400}>
                 <LineChart data={visibleData} margin={{bottom:40, left:20}}>
+            
                     <XAxis dataKey={"time"} tickFormatter={(time)=>time.slice(11,16)} niceTicks="auto">
                         <Label value="Tid (klockslag)" offset={-10} position="insideBottom" />
                     </XAxis>
@@ -89,7 +89,8 @@ export default function EffectLineChart(props: EffectLineChartProps){
                     <Tooltip/>
                     {/*<Line dataKey={"power"} strokeWidth={2}/>*/}
                     <Line dataKey={"w90"} strokeWidth={3} type="monotone" dot={false}/>
-                    <ReferenceLine x={props.data48h[props.index].time} stroke="red" strokeWidth={2}/>
+                    <ReferenceLine x={props.data48h[props.currentTimeIndex].time} stroke="red" strokeWidth={2}/>
+                    
                 </LineChart>
             </ResponsiveContainer>
 
