@@ -1,14 +1,9 @@
 import EffectLineChart from "../components/charts/EffectLineChart";
 import DropDown from "../components/Dropdown";
 
-const data = [
-    { time: "08:00", effect: 4 },
-    { time: "10:00", effect: 5 },
-    { time: "12:00", effect: 7 },
-    { time: "14:00", effect: 6 },
-    { time: "16:00", effect: 8 },
-    { time: "18:00", effect: 5 }
-];
+const now = new Date();
+const currentMinutes = now.getHours()*60 +now.getMinutes;
+const index = Math.round(currentMinutes/15)
 
 export default function Company(){
     return(
@@ -34,9 +29,6 @@ export default function Company(){
                     <DropDown/>
                 </section>
             </section>
-
-
-
         </div>
     );
 }

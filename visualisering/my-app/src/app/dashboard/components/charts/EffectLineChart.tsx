@@ -1,33 +1,55 @@
 "use client";
 
 import {useState} from "react";
-import{LineChart,Line,XAxis,YAxis} from "recharts";
+import{LineChart,Line,XAxis,YAxis, ResponsiveContainer, Tooltip, Label, ReferenceLine} from "recharts";
 
-const data48h = [
-    { time: "00:00", effect: 4 },
-    { time: "06:00", effect: 5 },
-    { time: "12:00", effect: 7 },
-    { time: "18:00", effect: 6 },
-];
+type Measurment = {
+    time: string;
+    power: number;
+    w90: number;
+}
 
-const data14d = [
-    { time: "Mån", effect: 4 },
-    { time: "Tis", effect: 5 },
-    { time: "Ons", effect: 7 },
-    { time: "Tor", effect: 6 },
-    { time: "Fre", effect: 8 },
-    { time: "Lör", effect: 5 },
-    { time: "Sön", effect: 6 },
-];
+type EffectLineChartProps = {
+    data48h: Measurment[];
+    data14d: Measurment[];
+    index: number;
+}
 
 
-export default function EffectLineChart(){
+export default function EffectLineChart(props: EffectLineChartProps){
     const [period, setPeriod] = useState("48h");
+    const [hours, setHours] = useState("48")
+    const [interval, setInterval] = useState("1")
 
-    let chartData=data48h
+    let chartData=props.data48h
 
     if (period == "14d"){
-        chartData=data14d
+        chartData=props.data14d
+    }
+
+    const numberOfPoints = Number(hours)*4;
+    const numberOfIntervals = 48 / Number(hours);
+    const startIndex = numberOfPoints*(Number(interval)-1)
+    const visibleData = chartData.slice(startIndex,startIndex+numberOfPoints);
+    const intervalOptions = [];
+    const timeOptions = [];
+
+    for(let i=0; i<numberOfIntervals; i++){
+        const startTime = i*Number(hours);
+        const endTime = startTime+Number(hours);
+
+        timeOptions.push(
+        <option key={i} value={i+1}>
+            {startTime}:00 - {endTime}:00
+        </option>)
+    }
+
+    for(let i=1; i <= numberOfIntervals; i++){
+        intervalOptions.push(
+            <option value={i} key={i}>
+                Intervall {i}
+            </option>
+        )
     }
 
     return(
@@ -37,11 +59,39 @@ export default function EffectLineChart(){
                 <option value="14d">14 dagar</option>
             </select>
 
-            <LineChart data={chartData} width={500} height={300}>
-                <XAxis dataKey={"time"}/>
-                <YAxis/>
-                <Line dataKey={"effect"}/>
-            </LineChart>
+            {period === "48h" && (
+                <select value={hours} onChange={(event)=> {setHours(event.target.value); setInterval("1");}}>
+                    <option key="1"value="1">1 timme</option>
+                    <option key="6"value="6">6 timmar</option>
+                    <option key="12"value="12">12 timmar</option>
+                    <option key="24"value="24">24 timmar</option>
+                    <option key="48"value="48">48 timmar</option>
+                </select>
+            )}
+
+            {period === "48h" && (
+                <select value={interval} onChange={(event) => setInterval(event.target.value)}>
+                    {timeOptions}
+                </select>
+            )}
+
+            
+            <ResponsiveContainer width={"100%"} height={400}>
+                <LineChart data={visibleData} margin={{bottom:40, left:20}}>
+                    <XAxis dataKey={"time"} tickFormatter={(time)=>time.slice(11,16)} niceTicks="auto">
+                        <Label value="Tid (klockslag)" offset={-10} position="insideBottom" />
+                    </XAxis>
+
+                    <YAxis>
+                        <Label value="Effekt (kW)" angle={270} offset={0} position={"insideLeft"}/>
+                    </YAxis>
+
+                    <Tooltip/>
+                    {/*<Line dataKey={"power"} strokeWidth={2}/>*/}
+                    <Line dataKey={"w90"} strokeWidth={3} type="monotone" dot={false}/>
+                    <ReferenceLine x={props.data48h[props.index].time} stroke="red" strokeWidth={2}/>
+                </LineChart>
+            </ResponsiveContainer>
 
         </div>    
     );

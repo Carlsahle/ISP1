@@ -1,4 +1,8 @@
 import EffectLineChart from "../../components/charts/EffectLineChart";
+import { readForecast } from "@/lib/readForecast";
+import { connection }  from "next/server";
+
+export const instant = false; // Hanterar Next.js Instant Shell-prerendering 
 
 export function generateStaticParams() {
   return [
@@ -16,31 +20,29 @@ const COMPANY_NAMES: Record<string, string> = {
   foretag4: "Företag 4",
 };
 
-const data = [
-  { time: "08:00", effect: 4 },
-  { time: "10:00", effect: 5 },
-  { time: "12:00", effect: 7 },
-  { time: "14:00", effect: 6 },
-  { time: "16:00", effect: 8 },
-  { time: "18:00", effect: 5 }
-];
-
 export default async function CompanyPage({
   params,
 }: {
   params: Promise<{ companyId: string }>;
 }) {
   const { companyId } = await params;
-  const companyName = COMPANY_NAMES[companyId] || companyId;
+  await connection(); // Slutar med prerendering för att undivka fel med Date()
 
+  const companyData48h = await readForecast(companyId, "48h_20240311.csv", "48h_20240312.csv")
+  const companyName = COMPANY_NAMES[companyId] || companyId;
+    
+  const now = new Date();
+  const totalMinutes = now.getHours()*60 + now.getMinutes();
+  const index = Math.min(Math.round(totalMinutes/15),95); // Tar värdet från csv-fil 1, index < 96
+  const currentForecast = companyData48h[index];
   return (
     <div className="dashboard-content">
       <h1>Mitt företag – {companyName} ({companyId})</h1>
       <section className="data-cards">
         <section className="data-card">
           <h2>Effektbehov</h2>
-          <p>Aktuellt effektbehov för {companyName}</p>
-          <h3>Siffra</h3>
+          <p>Aktuellt effektbehov för {companyName} (48h prognosen)</p>
+          <h3>{currentForecast.w90.toFixed(2)} kW</h3>
         </section>
 
         <section className="data-card">
@@ -51,8 +53,8 @@ export default async function CompanyPage({
       </section>
 
       <section className="data-cards">
-        <section className="data-card">
-          <EffectLineChart data={data} />
+        <section className="data-card" >
+          <EffectLineChart data48h={companyData48h} data14d={[]} index={index} />
         </section>
       </section>
     </div>
