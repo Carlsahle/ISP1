@@ -3,9 +3,15 @@
 import pandas as pd
 
 from optimering.optimization.config import CO2_KG_PER_KWH, PROCESSED_DIR
+from optimering.price_model.get_grid_price import SWEDISH_TZ
 
 # The forecast has two decimals
 DECIMALS = 2
+
+# Swedish local time without offset, same as the load forecast files: 2024-03-12 08:00:00.
+# The repeated 02:00 hour in October can't be told apart in this format: both
+# 02:00 quarters are written as "... 02:00:00", the first is summer and the second winter time.
+TIME_FORMAT = "%Y-%m-%d %H:%M:%S"
 
 
 def daily_totals(result, price):
@@ -26,7 +32,7 @@ def daily_totals(result, price):
     per_company = rows.groupby("company_id").transform("sum")
 
     return pd.DataFrame({
-        "price_sek_kwh": row_price,
+        "price_sek_kwh": row_price.round(4),
         "day_energy_kwh": per_company["energy"].round(DECIMALS),
         "day_cost_before_sek": per_company["cost_before"].round(DECIMALS),
         "day_cost_after_sek": per_company["cost_after"].round(DECIMALS),
@@ -40,7 +46,7 @@ def make_output_14d(result, price, day):
     """
     output = pd.DataFrame({
         "company_id": result["company_id"],
-        "time": [t.isoformat() for t in result["time"]],
+        "time": result["time"].dt.tz_convert(SWEDISH_TZ).dt.strftime(TIME_FORMAT),
         "optimized_kw": result["optimized_kw"].round(DECIMALS),
         "optimization_delta_kw": (result["optimized_kw"] - result["power"]).round(DECIMALS),
     })
@@ -62,15 +68,20 @@ def make_output_2d(result, price, day):
 
     output = pd.DataFrame({
         "company_id": result["company_id"],
-        "time": [t.isoformat() for t in result["time"]],
+        "time": result["time"].dt.tz_convert(SWEDISH_TZ).dt.strftime(TIME_FORMAT),
         "optimized_kw": result["optimized_kw"].round(DECIMALS),
         "optimization_delta_kw": (result["optimized_kw"] - result["power"]).round(DECIMALS),
     })
 
-    # Both files write time with isoformat(), so the strings can be matched directly.
+    # Both files write time with TIME_FORMAT, so the strings can be matched directly.
+    # In October the 02:00 hour occurs twice with the same string, so also match on
+    # which occurrence it is (0 = first, 1 = second). Both files are in time order.
     plan_14d = pd.read_csv(path_14d)[["company_id", "time", "optimized_kw"]]
     plan_14d = plan_14d.rename(columns={"optimized_kw": "optimized_14d_kw"})
-    output = output.merge(plan_14d, on=["company_id", "time"], how="left")
+    keys = ["company_id", "time", "occurrence"]
+    output["occurrence"] = output.groupby(["company_id", "time"]).cumcount()
+    plan_14d["occurrence"] = plan_14d.groupby(["company_id", "time"]).cumcount()
+    output = output.merge(plan_14d, on=keys, how="left").drop(columns="occurrence")
 
     # A missing 14d row would give an empty plan_delta, so stop instead.
     if output["optimized_14d_kw"].isna().any():
