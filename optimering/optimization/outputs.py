@@ -2,13 +2,39 @@
 
 import pandas as pd
 
-from optimering.optimization.config import PROCESSED_DIR
+from optimering.optimization.config import CO2_KG_PER_KWH, PROCESSED_DIR
 
 # The forecast has two decimals
 DECIMALS = 2
 
 
-def make_output_14d(result, day):
+def daily_totals(result, price):
+    """Price per quarter and daily totals per company, repeated on each of the company's rows.
+
+    Energy = sum power * 0.25, cost = sum price * power * 0.25 (before = forecast,
+    after = optimized), CO2 = energy * CO2_KG_PER_KWH. The optimisation keeps each
+    company's daily energy, so energy and CO2 are the same before and after.
+    Returns a DataFrame with the same index as result.
+    """
+    row_price = result["time"].map(price)
+    rows = pd.DataFrame({
+        "company_id": result["company_id"],
+        "energy": result["power"] * 0.25,
+        "cost_before": row_price * result["power"] * 0.25,
+        "cost_after": row_price * result["optimized_kw"] * 0.25,
+    })
+    per_company = rows.groupby("company_id").transform("sum")
+
+    return pd.DataFrame({
+        "price_sek_kwh": row_price,
+        "day_energy_kwh": per_company["energy"].round(DECIMALS),
+        "day_cost_before_sek": per_company["cost_before"].round(DECIMALS),
+        "day_cost_after_sek": per_company["cost_after"].round(DECIMALS),
+        "day_co2_kg": (per_company["energy"] * CO2_KG_PER_KWH).round(DECIMALS),
+    })
+
+
+def make_output_14d(result, price, day):
     """Save the 14d optimisation as data/processed/optimization_14d_<D>.csv.
 
     """
@@ -18,6 +44,8 @@ def make_output_14d(result, day):
         "optimized_kw": result["optimized_kw"].round(DECIMALS),
         "optimization_delta_kw": (result["optimized_kw"] - result["power"]).round(DECIMALS),
     })
+    totals = daily_totals(result, price)
+    output[totals.columns] = totals.to_numpy()
 
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     output.to_csv(PROCESSED_DIR / f"optimization_14d_{day.isoformat()}.csv", index=False)
@@ -50,8 +78,9 @@ def make_output_2d(result, price, day):
         raise ValueError(f"{len(missing)} rows have no 14d plan, first: {missing.iloc[0].tolist()}")
 
     output["plan_delta_kw"] = (output["optimized_kw"] - output["optimized_14d_kw"]).round(DECIMALS)
-    output["price_sek_kwh"] = result["time"].map(price).to_numpy()
     output = output.drop(columns="optimized_14d_kw")
+    totals = daily_totals(result, price)
+    output[totals.columns] = totals.to_numpy()
 
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     output.to_csv(PROCESSED_DIR / f"optimization_2d_{day.isoformat()}.csv", index=False)

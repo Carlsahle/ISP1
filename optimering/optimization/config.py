@@ -25,3 +25,6 @@ OVER_LIMIT_PENALTY = 1000.0
 # Small weight on the total moved load. It does not change the optimal peak or
 # cost, but among equally good solutions it picks the one that moves the least.
 EPSILON = 1e-4
+
+# Naturvårdsverket, Klimatklivet: 59 g CO2e/kWh for electricity (Nordic mix)
+CO2_KG_PER_KWH = 0.059

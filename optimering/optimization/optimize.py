@@ -1,4 +1,4 @@
-"""Optimise the companies' load: lowest peak (14d) or lowest cost (2d).
+"""Optimise the companies' load: lowest cost (14d and 2d) or lowest peak (optimize_peak).
 
 Notation: i = company, t = quarter, f = forecast power (kW), m = w90 - power,
 x = optimised power (kW, chosen by the solver), P = area peak in the W90 outcome.
@@ -9,9 +9,9 @@ Constraints (build_load_model):
     (3) sum_i (x[i,t] + m[i,t]) <= P          P lies above every quarter
 
 Objectives:
-    14d: min  P + EPSILON * sum|x - f|
-    2d:  min  sum_t price*0.25*sum_i x  +  PEAK_COST*P  +  OVER_LIMIT_PENALTY*over  +  EPSILON * sum|x - f|
-         with P - over <= A_MAX_KW
+    optimize_peak:  min  P + EPSILON * sum|x - f|
+    optimize_cost:  min  sum_t price*0.25*sum_i x  +  lambda*P  +  OVER_LIMIT_PENALTY*over  +  EPSILON * sum|x - f|
+                    with P - over <= A_MAX_KW, lambda = peak_cost_sek_per_kw
 
 Linear tricks: minimising P makes it equal to the highest quarter. |x - f| is a helper
 variable d with d >= x - f and d >= f - x. The small EPSILON term picks, among equally
@@ -103,11 +103,11 @@ def optimize_peak(forecast):
     return solve_load_model(problem, forecast, x)
 
 
-def optimize_cost(forecast, price, a_max_kw=A_MAX_KW):
+def optimize_cost(forecast, price, a_max_kw=A_MAX_KW, peak_cost_sek_per_kw=PEAK_COST_SEK_PER_KW):
     """
-       Optimize company load 2 days before day D to minimize energy and peak costs.
+       Optimize company load before day D (14d or 2d) to minimize energy and peak costs.
        The model uses forecasted electricity prices while limiting peak power
-       and unnecessary load changes.
+       and unnecessary load changes. peak_cost_sek_per_kw is lambda, the cost per kW of peak.
 
        Returns the forecast with an additional column optimized_kw.
        """
@@ -119,7 +119,7 @@ def optimize_cost(forecast, price, a_max_kw=A_MAX_KW):
         raise ValueError(f"No price for {len(missing)} quarters, first: {missing[0]}")
 
     # Create the optimization model with the shared constraints
-    problem, x, deviation, peak = build_load_model(forecast, "cost_2d")
+    problem, x, deviation, peak = build_load_model(forecast, "cost")
 
     # P - over <= A_MAX, over is heavily penalised.
     # A soft limit keeps the problem solvable on days the peak cannot get below A_MAX.
@@ -130,7 +130,7 @@ def optimize_cost(forecast, price, a_max_kw=A_MAX_KW):
     energy_cost = pulp.lpSum(row_price[k] * 0.25 * x[k] for k in forecast.index)
 
     # Minimize energy cost, peak cost, kW over the limit and unnecessary load changes
-    problem += (energy_cost + PEAK_COST_SEK_PER_KW * peak
+    problem += (energy_cost + peak_cost_sek_per_kw * peak
                 + OVER_LIMIT_PENALTY * over_limit + EPSILON * pulp.lpSum(deviation.values()))
 
     result = solve_load_model(problem, forecast, x)

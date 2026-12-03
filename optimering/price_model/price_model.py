@@ -15,14 +15,15 @@ from optimering.price_model.get_weather import (fetch_weather_forecast, load_wea
 BASE_DAYS = 7
 PROCESSED_DIR = Path(__file__).parent.parent.parent / "data" / "processed"
 
-def compute_base(prices, day):
-    """Calculate the average price for each quarter using the previous 7 days
+def compute_base(prices, day, last_known=1):
+    """Calculate the average price for each quarter over 7 days ending last_known days before D
+    last_known=1 uses D-7 ... D-1 (2d), last_known=13 uses D-19 ... D-13 (14d).
     Returns a Series with day D's quarters as index and the base price in SEK/kWh
     """
 
     # Define the period used to calculate the base price
-    first_day = day - datetime.timedelta(days=BASE_DAYS)
-    last_day = day - datetime.timedelta(days=1)
+    last_day = day - datetime.timedelta(days=last_known)
+    first_day = last_day - datetime.timedelta(days=BASE_DAYS - 1)
 
     # Get the electricity prices from the selected period
     week = prices.loc[first_day.isoformat():last_day.isoformat(), "SEK_per_kWh"]
@@ -162,3 +163,36 @@ def forecast_price_2d(day):
     forecast.to_csv(PROCESSED_DIR / f"price_2d_{day.isoformat()}.csv", index=False)
     return forecast
 
+
+
+def forecast_price_14d(day):
+    """
+       Forecast electricity prices for day D, decided on D-14 after 13:00.
+
+       Prices are then known up to and including D-13, so the forecast is the
+       average price per quarter over D-19 ... D-13, without weather adjustment.
+
+       Returns a DataFrame with predicted prices for each 15-minute interval, the forecast is also saved to a CSV file.
+       """
+
+    update_price_file()
+    prices = load_prices()
+
+    # Check that electricity prices for D-13 are available
+    last_known_day = (day - datetime.timedelta(days=13)).isoformat()
+    if prices.loc[last_known_day:last_known_day].empty:
+        raise ValueError(f"Prices for {last_known_day} are not published yet (after 13:00)")
+
+    price = compute_base(prices, day, last_known=13)
+    if price.isna().any():
+        raise ValueError(f"Forecast for {day} has missing quarters")
+
+    forecast = pd.DataFrame({
+        "ts": [t.isoformat() for t in price.index],
+        "horizon": "14d",
+        "price_sek_kwh": price.to_numpy(),
+    })
+
+    PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+    forecast.to_csv(PROCESSED_DIR / f"price_14d_{day.isoformat()}.csv", index=False)
+    return forecast

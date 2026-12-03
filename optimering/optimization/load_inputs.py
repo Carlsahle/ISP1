@@ -47,16 +47,16 @@ def load_load_forecast(path):
     return forecast
 
 
-def load_price_forecast(day):
+def load_price_forecast(day, horizon):
     """
-    Read the 2-day electricity price forecast for day D.
+    Read the electricity price forecast for day D, horizon "2d" or "14d".
     Returns a Series with timestamps as index and prices in SEK/kWh.
     """
 
     #Get correct filepath and check for forecast
-    path = PROCESSED_DIR / f"price_2d_{day.isoformat()}.csv"
+    path = PROCESSED_DIR / f"price_{horizon}_{day.isoformat()}.csv"
     if not path.exists():
-        raise FileNotFoundError(f"No price forecast for {day}, run the price model first: {path}")
+        raise FileNotFoundError(f"No {horizon} price forecast for {day}, run the price model first: {path}")
 
     prices = pd.read_csv(path)
 

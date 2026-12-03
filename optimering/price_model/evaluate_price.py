@@ -8,6 +8,9 @@ Three forecasts are compared for every day in the period:
 
 Measures: MAE (mean error per quarter) and the share of the possible saving when
 load is moved to the N cheapest quarters of each day.
+
+evaluate_14d does the same for the 14-day price (mean of D-19 ... D-13), compared
+with the price at the same clock time 14 days earlier.
 """
 
 import datetime
@@ -21,15 +24,17 @@ from optimering.price_model.price_model import compute_base, fit_coefficients, w
 
 N_CHEAPEST = 16  # Number of quarters per day that flexible load is assumed to be moved to
 FORECASTS = ["model", "base_only", "baseline"]
+FORECASTS_14D = ["model", "baseline"]
 
 
-def baseline_last_week(prices, day):
-    """Naive forecast: each quarter of day D gets the actual price from the same clock time on D-7.
+def baseline_last_week(prices, day, days_back=7):
+    """Naive forecast: each quarter of day D gets the actual price from the same clock time on D-7
+        (D-14 with days_back=14).
         This is the reference the model is measured against. It needs no calculation,
         only last week's prices, so a model that doesn't beat it adds nothing.
         """
 
-    week_ago = (day - datetime.timedelta(days=7)).isoformat()
+    week_ago = (day - datetime.timedelta(days=days_back)).isoformat()
     last_week = prices.loc[week_ago:week_ago, "SEK_per_kWh"]
 
     if last_week.empty:
@@ -70,12 +75,28 @@ def daily_savings(predicted, actual):
     return float(actual_saving), float(possible_saving)
 
 
-def summarize(results):
+def day_row(day, table, names):
+    """Sum the errors and savings of one day for each forecast column in names."""
+
+    row = {
+        "day": day,
+        "quarters": len(table),
+        "actual_sum": table["actual"].sum()
+    }
+
+    for name in names:
+        row[f"{name}_abs_error"] = (table[name] - table["actual"]).abs().sum()
+        row[f"{name}_saving"], row["possible_saving"] = daily_savings(table[name], table["actual"])
+
+    return row
+
+
+def summarize(results, names=FORECASTS):
     """Calculate MAE and savings for each forecast."""
 
     summary = {}
 
-    for name in FORECASTS:
+    for name in names:
         daily_share = results[f"{name}_saving"] / results["possible_saving"]
 
         summary[name] = {
@@ -132,21 +153,11 @@ def evaluate(start, end):
             continue
 
         # Calculate errors and savings for each forecast
-        row = {
-            "day": day,
-            "quarters": len(table),
-            "actual_sum": table["actual"].sum()
-        }
-
-        for name in FORECASTS:
-            row[f"{name}_abs_error"] = (table[name] - table["actual"]).abs().sum()
-            row[f"{name}_saving"], row["possible_saving"] = daily_savings(table[name], table["actual"])
-
-        rows.append(row)
+        rows.append(day_row(day, table, FORECASTS))
 
     # Calculate final results
     results = pd.DataFrame(rows)
-    summary = summarize(results)
+    summary = summarize(results, FORECASTS)
     mean_price = results["actual_sum"].sum() / results["quarters"].sum()
 
     # Print results
@@ -158,5 +169,43 @@ def evaluate(start, end):
     print(f"Cheapest quarters: {N_CHEAPEST}")
     print(summary.round(4).to_string())
     print("Weather: historical data, not forecasts (result somewhat better than live)")
+
+    return summary
+
+def evaluate_14d(start, end):
+    """Evaluate the 14-day price against the price 14 days earlier between start and end."""
+
+    prices = load_prices()
+
+    rows = []
+    skipped_days = 0
+
+    for day in pd.date_range(start, end, freq="D").date:
+        try:
+            model = compute_base(prices, day, last_known=13)
+            baseline = baseline_last_week(prices, day, days_back=14)
+        except ValueError:
+            skipped_days += 1
+            continue
+
+        actual = prices.loc[day.isoformat():day.isoformat(), "SEK_per_kWh"]
+        table = pd.DataFrame({"actual": actual, "model": model, "baseline": baseline})
+
+        if actual.empty or table.isna().any().any():
+            skipped_days += 1
+            continue
+
+        rows.append(day_row(day, table, FORECASTS_14D))
+
+    results = pd.DataFrame(rows)
+    summary = summarize(results, FORECASTS_14D)
+    mean_price = results["actual_sum"].sum() / results["quarters"].sum()
+
+    print(f"14d period: {start} to {end}")
+    print(f"Days used: {len(rows)}")
+    print(f"Days skipped: {skipped_days}")
+    print(f"Mean price: {mean_price:.4f} SEK/kWh")
+    print(f"Cheapest quarters: {N_CHEAPEST}")
+    print(summary.round(4).to_string())
 
     return summary
