@@ -359,3 +359,19 @@ hr {
   margin-top: 0;
   margin-bottom: 20px;
 }
+
+.chart-controls {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+
+}
+
+.chart-controls select {
+    padding: 8px;
+    border-radius: 5px;
+    background-color: #262f3f;
+}
+

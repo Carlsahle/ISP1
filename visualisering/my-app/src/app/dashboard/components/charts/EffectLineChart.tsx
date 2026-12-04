@@ -1,7 +1,7 @@
 "use client";
 
 import {useState} from "react";
-import{LineChart,Line,XAxis,YAxis, ResponsiveContainer, Tooltip, Label, ReferenceLine} from "recharts";
+import{LineChart,Line,XAxis,YAxis, ResponsiveContainer, Tooltip, Label, ReferenceLine, Legend} from "recharts";
 
 type Measurment = {
     time: string;
@@ -17,9 +17,11 @@ type EffectLineChartProps = {
 
 
 export default function EffectLineChart(props: EffectLineChartProps){
-    const [period, setPeriod] = useState("48h");
+    const [period, setPeriod] = useState("48h")
     const [hours, setHours] = useState("48")
     const [interval, setInterval] = useState("1")
+    const [days, setDays] = useState("14")
+    const [day, setDay] = ("1")
 
     let chartData=props.data48h
 
@@ -52,7 +54,7 @@ export default function EffectLineChart(props: EffectLineChartProps){
         )
     }
     return(
-        <div>
+        <div className="chart-controls">
             <select onChange={(event) => setPeriod(event.target.value)}>
                 <option value="48h">48 timmar</option>
                 <option value="14d">14 dagar</option>
@@ -82,14 +84,15 @@ export default function EffectLineChart(props: EffectLineChartProps){
                         <Label value="Tid (klockslag)" offset={-10} position="insideBottom" />
                     </XAxis>
 
-                    <YAxis>
-                        <Label value="Effekt (kW)" angle={270} offset={0} position={"insideLeft"}/>
+                    <YAxis domain={[0,500]}>
+                        <Label value="Effekt (kW)" angle={270} offset={0} position={"insideLeft"} />
                     </YAxis>
 
                     <Tooltip/>
-                    {/*<Line dataKey={"power"} strokeWidth={2}/>*/}
-                    <Line dataKey={"w90"} strokeWidth={3} type="monotone" dot={false}/>
-                    <ReferenceLine x={props.data48h[props.currentTimeIndex].time} stroke="red" strokeWidth={2}/>
+                    <Legend verticalAlign="top" align="right" wrapperStyle={{ paddingTop: "5px" }}/>
+                    <Line dataKey={"w90"} strokeWidth={3} type="monotone" dot={false} name="Övre prognos - 90%"/>
+                    <Line dataKey={"power"} strokeWidth={3} type="monotone" dot={false} stroke={"lightblue"} name="Förväntad effekt - prognostiserad elanvändning"/>
+                    <ReferenceLine x={props.data48h[props.currentTimeIndex].time} label={{value: "Aktuell tid", position: "insideTopRight", fill: "red"}} stroke="red" strokeWidth={2}/>
                     
                 </LineChart>
             </ResponsiveContainer>
