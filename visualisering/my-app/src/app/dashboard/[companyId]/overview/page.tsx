@@ -5,9 +5,11 @@ import { connection }  from "next/server";
 
 export const instant = false; // Hanterar Next.js Instant Shell-prerendering 
 
-export default async function Overview(){
+export default async function Overview({params,}: {params:Promise<{companyId: string}>;}) {
+    const{companyId} = await params;
+
     await connection();
-    const companyData48h = await readForecast("All", "48h_20240311.csv", "48h_20240312.csv")
+    const companyData48h = await readForecast(companyId, "48h_20240311.csv", "48h_20240312.csv", true)
     
 
     const now = new Date();
@@ -52,7 +54,7 @@ export default async function Overview(){
             <section className="data-cards">
                 <section className="data-card">
                     <h2> Effektbehov över tid </h2>
-                    <EffectLineChart data48h={companyData48h} data14d={[]} currentTimeIndex={index}/>
+                    <EffectLineChart data48h={companyData48h} data14d={[]} currentTimeIndex={index} overview={true} />
                 </section>
             </section>
 

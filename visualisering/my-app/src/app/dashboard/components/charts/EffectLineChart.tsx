@@ -7,12 +7,14 @@ type Measurment = {
     time: string;
     power: number;
     w90: number;
+    ownW90: number
 }
 
 type EffectLineChartProps = {
     data48h: Measurment[];
     data14d: Measurment[];
     currentTimeIndex: number;
+    overview: boolean;
 }
 
 
@@ -21,12 +23,19 @@ export default function EffectLineChart(props: EffectLineChartProps){
     const [hours, setHours] = useState("48")
     const [interval, setInterval] = useState("1")
     const [days, setDays] = useState("14")
-    const [day, setDay] = ("1")
+    const [day, setDay] = useState ("1")
 
     let chartData=props.data48h
+    let domain=[0,400];
+    let ticks=[0,100,200,300,400];
 
     if (period == "14d"){
         chartData=props.data14d
+    }
+
+    if (props.overview){
+        domain=[0,800];
+        ticks=[0,200,400,600,800];
     }
 
     const numberOfPoints = Number(hours)*4;
@@ -35,6 +44,8 @@ export default function EffectLineChart(props: EffectLineChartProps){
     const visibleData = chartData.slice(startIndex,startIndex+numberOfPoints);
     const intervalOptions = [];
     const timeOptions = [];
+
+
 
     for(let i=0; i<numberOfIntervals; i++){
         const startTime = i*Number(hours);
@@ -53,6 +64,7 @@ export default function EffectLineChart(props: EffectLineChartProps){
             </option>
         )
     }
+
     return(
         <div className="chart-controls">
             <select onChange={(event) => setPeriod(event.target.value)}>
@@ -84,7 +96,7 @@ export default function EffectLineChart(props: EffectLineChartProps){
                         <Label value="Tid (klockslag)" offset={-10} position="insideBottom" />
                     </XAxis>
 
-                    <YAxis domain={[0,500]}>
+                    <YAxis domain={domain} ticks ={ticks}>
                         <Label value="Effekt (kW)" angle={270} offset={0} position={"insideLeft"} />
                     </YAxis>
 
@@ -92,6 +104,9 @@ export default function EffectLineChart(props: EffectLineChartProps){
                     <Legend verticalAlign="top" align="right" wrapperStyle={{ paddingTop: "5px" }}/>
                     <Line dataKey={"w90"} strokeWidth={3} type="monotone" dot={false} name="Övre prognos - 90%"/>
                     <Line dataKey={"power"} strokeWidth={3} type="monotone" dot={false} stroke={"lightblue"} name="Förväntad effekt - prognostiserad elanvändning"/>
+                    {props.overview &&
+                    <Line dataKey={"ownW90"} strokeWidth={3} type="monotone" dot={false} stroke={"orange"} name="Mitt företags effekt"/>
+                    }
                     <ReferenceLine x={props.data48h[props.currentTimeIndex].time} label={{value: "Aktuell tid", position: "insideTopRight", fill: "red"}} stroke="red" strokeWidth={2}/>
                     
                 </LineChart>

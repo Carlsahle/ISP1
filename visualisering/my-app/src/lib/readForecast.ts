@@ -5,7 +5,8 @@ import { Columns } from "lucide-react";
 type Measurment = {
     time: string;
     power: number;
-    w90: number
+    w90: number;
+    ownW90: number;
 };
 
 type CsvRows = {
@@ -15,23 +16,28 @@ type CsvRows = {
     w90: number;
 }
 
-export async function readForecast(companyId:string, fileName1:string, fileName2:string) {
+
+
+export async function readForecast(companyId:string, fileName1:string, fileName2:string, overview: boolean) {
     let csvCompanyId="";
+    let companyIndex=0;
     switch(companyId){
         case "foretag1":
             csvCompanyId="A";
+            companyIndex=0
             break;
         case "foretag2":
             csvCompanyId="B";
+            companyIndex=1;
             break;
         case "foretag3":
             csvCompanyId="C";
+            companyIndex=2;
             break;
         case "foretag4":
             csvCompanyId="D";
+            companyIndex=3;
             break;
-        case "All":
-            csvCompanyId="All"
     }
 
     const fileContent1 = readFileSync("data/forecast/48h/"+fileName1, "utf-8")
@@ -45,21 +51,23 @@ export async function readForecast(companyId:string, fileName1:string, fileName2
     const companyData: Measurment[] = [];
     
 
-    if(csvCompanyId === "All"){
+    if(overview){
         //Dag1
         for(let i = 0; i< amountQuarter; i++){
             companyData.push({
                 time: records1[i].time,
-                power: Number(records1[i].power)+Number(records1[i+amountQuarter].power),
-                w90: Number(records1[i].w90) + Number(records1[i+amountQuarter].w90)
+                power: Number(records1[i].power)+Number(records1[i+amountQuarter].power)+Number(records1[i+amountQuarter*2].power)+Number(records1[i+amountQuarter*3].power),
+                w90: Number(records1[i].w90) + Number(records1[i+amountQuarter].w90)+Number(records1[i+amountQuarter*2].w90)+Number(records1[i+amountQuarter*3].w90),
+                ownW90: Number(records1[i + amountQuarter*companyIndex].w90)
             })
         }
         //Dag 2
         for(let i = 0; i<amountQuarter; i++){
             companyData.push({
                 time: records2[i].time,
-                power: Number(records2[i].power)+Number(records2[i+amountQuarter].power),
-                w90: Number(records2[i].w90) + Number(records2[i+amountQuarter].w90)
+                power: Number(records2[i].power)+Number(records2[i+amountQuarter].power)+Number(records2[i+amountQuarter*2].power)+Number(records2[i+amountQuarter*3].power),
+                w90: Number(records2[i].w90) + Number(records2[i+amountQuarter].w90)+Number(records2[i+amountQuarter*2].w90)+Number(records2[i+amountQuarter*3].w90),
+                ownW90: Number(records2[i + amountQuarter*companyIndex].w90)
             })
         }
     }
@@ -71,10 +79,13 @@ export async function readForecast(companyId:string, fileName1:string, fileName2
                     time: row.time,
                     power: Number(row.power),
                     w90: Number(row.w90),
+                    ownW90: 0
                 });
             }
         }
     }
+
+    
 
     return companyData;
 }

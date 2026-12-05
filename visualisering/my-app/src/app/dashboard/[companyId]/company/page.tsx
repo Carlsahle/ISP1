@@ -28,7 +28,7 @@ export default async function CompanyPage({
   const { companyId } = await params;
   await connection(); // Slutar med prerendering för att undivka fel med Date()
 
-  const companyData48h = await readForecast(companyId, "48h_20240311.csv", "48h_20240312.csv")
+  const companyData48h = await readForecast(companyId, "48h_20240311.csv", "48h_20240312.csv", false)
   const companyName = COMPANY_NAMES[companyId] || companyId;
     
   const now = new Date();
@@ -51,6 +51,15 @@ export default async function CompanyPage({
           <h2>Effektbehov</h2>
           <p>Aktuellt effektbehov (48h prognos)</p>
           <h3>{currentForecast.w90.toFixed(2)} kW</h3>
+          <h4>
+            Prislista(faktor per kW): 
+            <br />
+            2kr 06:00-11:00
+            <br />
+            1kr 11:00-19:00
+            <br />
+            0.5kr 19.00-06:00
+          </h4>
         </section>
 
         <section className="data-card">
@@ -68,7 +77,7 @@ export default async function CompanyPage({
 
       <section className="data-cards">
         <section className="data-card" >
-          <EffectLineChart data48h={companyData48h} data14d={[]} currentTimeIndex={index} />
+          <EffectLineChart data48h={companyData48h} data14d={[]} currentTimeIndex={index} overview={false} />
         </section>
       </section>
     </div>
