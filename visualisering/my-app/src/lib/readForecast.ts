@@ -1,6 +1,5 @@
 import {readFileSync} from "fs"
 import {parse} from "csv-parse/sync"
-import { Columns } from "lucide-react";
 
 type Measurment = {
     time: string;
@@ -18,7 +17,7 @@ type CsvRows = {
 
 
 
-export async function readForecast(companyId:string, fileName1:string, fileName2:string, overview: boolean) {
+export async function readForecast(companyId:string, fileNames: string[], forecastType: "48h" | "14d", overview: boolean) {
     let csvCompanyId="";
     let companyIndex=0;
     switch(companyId){
@@ -40,49 +39,44 @@ export async function readForecast(companyId:string, fileName1:string, fileName2
             break;
     }
 
-    const fileContent1 = readFileSync("data/forecast/48h/"+fileName1, "utf-8")
-    const fileContent2 = readFileSync("data/forecast/48h/"+fileName2, "utf-8")
+    const records: CsvRows[][]= [];
 
-    const records1 = parse(fileContent1, {columns:true, skip_empty_lines:true})as CsvRows[]
-    const records2 = parse(fileContent2, {columns:true, skip_empty_lines:true})as CsvRows[]
-    const records = records1.concat(records2)
+    for(let i = 0; i<fileNames.length; i++){
+        const fileContent = readFileSync("data/forecast/"+forecastType+"/"+fileNames[i], "utf-8")
+        const parsedRecord=parse(fileContent, {columns:true, skip_empty_lines:true}) as CsvRows[]
+        records.push(parsedRecord)
+    }
+
     const amountQuarter = 4*24
 
     const companyData: Measurment[] = [];
     
 
     if(overview){
-        //Dag1
-        for(let i = 0; i< amountQuarter; i++){
-            companyData.push({
-                time: records1[i].time,
-                power: Number(records1[i].power)+Number(records1[i+amountQuarter].power)+Number(records1[i+amountQuarter*2].power)+Number(records1[i+amountQuarter*3].power),
-                w90: Number(records1[i].w90) + Number(records1[i+amountQuarter].w90)+Number(records1[i+amountQuarter*2].w90)+Number(records1[i+amountQuarter*3].w90),
-                ownW90: Number(records1[i + amountQuarter*companyIndex].w90)
-            })
-        }
-        //Dag 2
-        for(let i = 0; i<amountQuarter; i++){
-            companyData.push({
-                time: records2[i].time,
-                power: Number(records2[i].power)+Number(records2[i+amountQuarter].power)+Number(records2[i+amountQuarter*2].power)+Number(records2[i+amountQuarter*3].power),
-                w90: Number(records2[i].w90) + Number(records2[i+amountQuarter].w90)+Number(records2[i+amountQuarter*2].w90)+Number(records2[i+amountQuarter*3].w90),
-                ownW90: Number(records2[i + amountQuarter*companyIndex].w90)
-            })
+        for(let day=0; day<records.length; day++){
+            for(let quarter=0; quarter<amountQuarter; quarter++){
+                companyData.push({
+                    time: records[day][quarter].time,
+                    power: Number(records[day][quarter].power)+Number(records[day][quarter+amountQuarter].power)+Number(records[day][quarter+amountQuarter*2].power)+Number(records[day][quarter+amountQuarter*3].power),
+                    w90: Number(records[day][quarter].w90)+Number(records[day][quarter+amountQuarter].w90)+Number(records[day][quarter+amountQuarter*2].w90)+Number(records[day][quarter+amountQuarter*3].w90),
+                    ownW90: Number(records[day][quarter+amountQuarter*companyIndex].w90)
+                })
+            }
         }
     }
 
     else{
-        for(const row of records){
-            if(row.company_id === csvCompanyId){
-                companyData.push({
-                    time: row.time,
-                    power: Number(row.power),
-                    w90: Number(row.w90),
-                    ownW90: 0
-                });
+        for(const record of records)
+            for(const row of record){
+                if(row.company_id === csvCompanyId){
+                    companyData.push({
+                        time: row.time,
+                        power: Number(row.power),
+                        w90: Number(row.w90),
+                        ownW90: 0
+                    });
+                }
             }
-        }
     }
 
     

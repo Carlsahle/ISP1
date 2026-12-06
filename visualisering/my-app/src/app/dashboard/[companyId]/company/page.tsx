@@ -28,7 +28,10 @@ export default async function CompanyPage({
   const { companyId } = await params;
   await connection(); // Slutar med prerendering för att undivka fel med Date()
 
-  const companyData48h = await readForecast(companyId, "48h_20240311.csv", "48h_20240312.csv", false)
+  const d14 = ["14d_20261206.csv", "14d_20261207.csv","14d_20261208.csv", "14d_20261209.csv", "14d_20261210.csv", "14d_20261211.csv","14d_20261212.csv", "14d_20261213.csv", "14d_20261214.csv", "14d_20261215.csv", "14d_20261216.csv", "14d_20261217.csv", "14d_20261218.csv"];
+  const h48 = ["48h_20261206.csv", "48h_20261207.csv"];
+  const companyData48h = await readForecast(companyId, h48, "48h", false);
+  const companyData14d = await readForecast(companyId, d14, "14d", false);
   const companyName = COMPANY_NAMES[companyId] || companyId;
     
   const now = new Date();
@@ -51,21 +54,12 @@ export default async function CompanyPage({
           <h2>Effektbehov</h2>
           <p>Aktuellt effektbehov (48h prognos)</p>
           <h3>{currentForecast.w90.toFixed(2)} kW</h3>
-          <h4>
-            Prislista(faktor per kW): 
-            <br />
-            2kr 06:00-11:00
-            <br />
-            1kr 11:00-19:00
-            <br />
-            0.5kr 19.00-06:00
-          </h4>
         </section>
 
         <section className="data-card">
             <h2>Effektpris</h2>
             <p>Aktuella effektpriset</p>
-            <h3>{Number(currentForecast.w90.toFixed(2))*powerPriceFactor} Kr</h3>
+            <h3>{Number(currentForecast.w90*powerPriceFactor).toFixed(2)} Kr</h3>
         </section>
 
         <section className="data-card">
@@ -77,7 +71,7 @@ export default async function CompanyPage({
 
       <section className="data-cards">
         <section className="data-card" >
-          <EffectLineChart data48h={companyData48h} data14d={[]} currentTimeIndex={index} overview={false} />
+          <EffectLineChart data48h={companyData48h} data14d={companyData14d} currentTimeIndex={index} overview={false} />
         </section>
       </section>
     </div>

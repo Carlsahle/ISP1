@@ -2,6 +2,8 @@
 
 import {useState} from "react";
 import{LineChart,Line,XAxis,YAxis, ResponsiveContainer, Tooltip, Label, ReferenceLine, Legend} from "recharts";
+import DropDowns from "../Dropdown";
+import { start } from "repl";
 
 type Measurment = {
     time: string;
@@ -20,75 +22,37 @@ type EffectLineChartProps = {
 
 export default function EffectLineChart(props: EffectLineChartProps){
     const [period, setPeriod] = useState("48h")
+
     const [hours, setHours] = useState("48")
     const [interval, setInterval] = useState("1")
+
     const [days, setDays] = useState("14")
     const [day, setDay] = useState ("1")
 
     let chartData=props.data48h
-    let domain=[0,400];
-    let ticks=[0,100,200,300,400];
-
-    if (period == "14d"){
-        chartData=props.data14d
-    }
+    let domain=[0,500];
+    let ticks=[0,100,200,300,400,500];
 
     if (props.overview){
-        domain=[0,800];
-        ticks=[0,200,400,600,800];
+        domain=[0,1500];
+        ticks=[0,250,500,750,1000,1250,1500];
     }
 
-    const numberOfPoints = Number(hours)*4;
-    const numberOfIntervals = 48 / Number(hours);
-    const startIndex = numberOfPoints*(Number(interval)-1)
-    const visibleData = chartData.slice(startIndex,startIndex+numberOfPoints);
-    const intervalOptions = [];
-    const timeOptions = [];
+    let numberOfPoints = Number(hours)*4;
+    let startIndex = numberOfPoints*(Number(interval)-1)
+    let visibleData = chartData.slice(startIndex,startIndex+numberOfPoints);
 
-
-
-    for(let i=0; i<numberOfIntervals; i++){
-        const startTime = i*Number(hours);
-        const endTime = startTime+Number(hours);
-
-        timeOptions.push(
-        <option key={i} value={i+1}>
-            {startTime}:00 - {endTime}:00
-        </option>)
-    }
-
-    for(let i=1; i <= numberOfIntervals; i++){
-        intervalOptions.push(
-            <option value={i} key={i}>
-                Intervall {i}
-            </option>
-        )
+    if(period==="14d"){
+        numberOfPoints = Number(days)*96;
+        startIndex = (Number(day)-1)*numberOfPoints;
+ 
+        chartData=props.data14d;
+        visibleData = chartData.slice(startIndex,startIndex+numberOfPoints);
     }
 
     return(
-        <div className="chart-controls">
-            <select onChange={(event) => setPeriod(event.target.value)}>
-                <option value="48h">48 timmar</option>
-                <option value="14d">14 dagar</option>
-            </select>
-
-            {period === "48h" && (
-                <select value={hours} onChange={(event)=> {setHours(event.target.value); setInterval("1");}}>
-                    <option key="1"value="1">1 timme</option>
-                    <option key="6"value="6">6 timmar</option>
-                    <option key="12"value="12">12 timmar</option>
-                    <option key="24"value="24">24 timmar</option>
-                    <option key="48"value="48">48 timmar</option>
-                </select>
-            )}
-
-            {period === "48h" && (
-                <select value={interval} onChange={(event) => setInterval(event.target.value)}>
-                    {timeOptions}
-                </select>
-            )}
-
-            
+        <div>
+            <DropDowns period={period} setPeriod={setPeriod} hours={hours} setHours={setHours} interval={interval} setInterval={setInterval} day={day} setDay={setDay} days={days} setDays={setDays}/>
             <ResponsiveContainer width={"100%"} height={400}>
                 <LineChart data={visibleData} margin={{bottom:40, left:20}}>
             
