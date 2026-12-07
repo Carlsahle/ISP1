@@ -62,37 +62,53 @@ def make_output_2d(result, price, day):
     """Save the 2d optimisation as data/processed/optimization_2d_<D>.csv.
 
     """
-    path_14d = PROCESSED_DIR / f"optimization_14d_{day.isoformat()}.csv"
-    if not path_14d.exists():
-        raise FileNotFoundError(f"No 14d plan for {day}, run the 14d optimisation first: {path_14d}")
-
     output = pd.DataFrame({
         "company_id": result["company_id"],
         "time": result["time"].dt.tz_convert(SWEDISH_TZ).dt.strftime(TIME_FORMAT),
         "optimized_kw": result["optimized_kw"].round(DECIMALS),
         "optimization_delta_kw": (result["optimized_kw"] - result["power"]).round(DECIMALS),
     })
-
-    # Both files write time with TIME_FORMAT, so the strings can be matched directly.
-    # In October the 02:00 hour occurs twice with the same string, so also match on
-    # which occurrence it is (0 = first, 1 = second). Both files are in time order.
-    plan_14d = pd.read_csv(path_14d)[["company_id", "time", "optimized_kw"]]
-    plan_14d = plan_14d.rename(columns={"optimized_kw": "optimized_14d_kw"})
-    keys = ["company_id", "time", "occurrence"]
-    output["occurrence"] = output.groupby(["company_id", "time"]).cumcount()
-    plan_14d["occurrence"] = plan_14d.groupby(["company_id", "time"]).cumcount()
-    output = output.merge(plan_14d, on=keys, how="left").drop(columns="occurrence")
-
-    # A missing 14d row would give an empty plan_delta, so stop instead.
-    if output["optimized_14d_kw"].isna().any():
-        missing = output.loc[output["optimized_14d_kw"].isna(), ["company_id", "time"]]
-        raise ValueError(f"{len(missing)} rows have no 14d plan, first: {missing.iloc[0].tolist()}")
-
-    output["plan_delta_kw"] = (output["optimized_kw"] - output["optimized_14d_kw"]).round(DECIMALS)
-    output = output.drop(columns="optimized_14d_kw")
     totals = daily_totals(result, price)
     output[totals.columns] = totals.to_numpy()
 
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     output.to_csv(PROCESSED_DIR / f"optimization_2d_{day.isoformat()}.csv", index=False)
+    return output
+
+
+def make_plan_delta(day):
+    """Save the change from the 14d plan to the 2d plan as data/processed/plan_delta_<D>.csv.
+
+    Reads optimization_14d_<D>.csv and optimization_2d_<D>.csv and writes
+    company_id, time, plan_delta_kw = 2d optimized_kw - 14d optimized_kw.
+    Example: make_plan_delta(datetime.date(2026, 12, 7))
+    """
+    path_14d = PROCESSED_DIR / f"optimization_14d_{day.isoformat()}.csv"
+    path_2d = PROCESSED_DIR / f"optimization_2d_{day.isoformat()}.csv"
+    for path in (path_14d, path_2d):
+        if not path.exists():
+            raise FileNotFoundError(f"Can't make plan_delta for {day}, file missing: {path}")
+
+    plan_14d = pd.read_csv(path_14d)[["company_id", "time", "optimized_kw"]]
+    plan_2d = pd.read_csv(path_2d)[["company_id", "time", "optimized_kw"]]
+
+    # Both files write time with TIME_FORMAT, so the strings can be matched directly.
+    # In October the 02:00 hour occurs twice with the same string, so also match on
+    # which occurrence it is (0 = first, 1 = second). Both files are in time order.
+    keys = ["company_id", "time", "occurrence"]
+    plan_14d["occurrence"] = plan_14d.groupby(["company_id", "time"]).cumcount()
+    plan_2d["occurrence"] = plan_2d.groupby(["company_id", "time"]).cumcount()
+    merged = plan_2d.merge(plan_14d, on=keys, how="left", suffixes=("_2d", "_14d"))
+
+    # A missing 14d row would give an empty plan_delta, so stop instead.
+    if merged["optimized_kw_14d"].isna().any():
+        missing = merged.loc[merged["optimized_kw_14d"].isna(), ["company_id", "time"]]
+        raise ValueError(f"{len(missing)} rows have no 14d plan, first: {missing.iloc[0].tolist()}")
+
+    output = pd.DataFrame({
+        "company_id": merged["company_id"],
+        "time": merged["time"],
+        "plan_delta_kw": (merged["optimized_kw_2d"] - merged["optimized_kw_14d"]).round(DECIMALS),
+    })
+    output.to_csv(PROCESSED_DIR / f"plan_delta_{day.isoformat()}.csv", index=False)
     return output

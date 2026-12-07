@@ -8,10 +8,12 @@ PROCESSED_DIR = Path(__file__).parent.parent.parent / "data" / "processed"
 # How much a company may move its load up or down in each quarter (0.15 = ±15 %).
 FLEX = 0.15
 
-# Maximum allowed peak for the whole area in kW (test value until we know the real limit).
+# Maximum allowed peak for the whole area in kW. Not the real grid limit: chosen
+# from the data so the limit can be met on every day with ±15 % flex, but forces
+# a real cut on weekdays.
 # It is applied to the peak in the W90 outcome on purpose, so the grid limit
 # holds even if every company ends up at its high forecast.
-A_MAX_KW = 1100
+A_MAX_KW = 1500
 
 # Cost of the area's peak in SEK per kW (lambda). Placeholder until we know the
 # grid operator's power tariff. It must be expressed per day, since the energy
