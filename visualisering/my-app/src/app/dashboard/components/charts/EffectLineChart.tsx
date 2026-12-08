@@ -3,14 +3,7 @@
 import {useState} from "react";
 import{LineChart,Line,XAxis,YAxis, ResponsiveContainer, Tooltip, Label, ReferenceLine, Legend} from "recharts";
 import DropDowns from "../Dropdown";
-import { start } from "repl";
-
-type Measurment = {
-    time: string;
-    power: number;
-    w90: number;
-    ownW90: number
-}
+import { Measurment } from "@/lib/types";
 
 type EffectLineChartProps = {
     data48h: Measurment[];
@@ -66,6 +59,7 @@ export default function EffectLineChart(props: EffectLineChartProps){
 
                     <Tooltip/>
                     <Legend verticalAlign="top" align="right" wrapperStyle={{ paddingTop: "5px" }}/>
+                    <Line dataKey={"optimized_data"} strokeWidth={3} type="monotone" dot={false} stroke={"green"} name="Optimerad effektanvädning" />
                     <Line dataKey={"w90"} strokeWidth={3} type="monotone" dot={false} name="Övre prognos - 90%"/>
                     <Line dataKey={"power"} strokeWidth={3} type="monotone" dot={false} stroke={"lightblue"} name="Förväntad effekt - prognostiserad elanvändning"/>
                     {props.overview &&

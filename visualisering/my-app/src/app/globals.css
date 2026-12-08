@@ -107,7 +107,13 @@ body {
 }
 
 .data-card h3{
-  font-size: 64px;
+  font-size: 34px;
+  margin: 12px 0 0 0;
+  color: white;
+}
+
+.data-card h4{
+  font-size:24px;
   margin: 12px 0 0 0;
   color: white;
 }
