@@ -1,5 +1,15 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import './globals.css';
+
+const groupMembers = [
+  'Bilal Akcan',
+  'Carl Sahle',
+  'Gabriel Belakovski',
+  'Gustav Nyberg',
+  'Lukas Lundgren',
+  'Mohamed Hamid Jimie',
+];
 
 export default function LandingPage() {
   return (
@@ -17,17 +27,63 @@ export default function LandingPage() {
       </header>
 
       <main className="landing-main">
-        <div className="landing-hero">
-          <h1>Effektprognos för industriområden</h1>
+        <div className="group-members-bar">
+          <span className="group-members-label">Medlemmar:</span>
+          {groupMembers.map((name, index) => (
+            <span key={name} className="group-member-item">
+              <span className="group-member-name">{name}</span>
+              {index < groupMembers.length - 1 && (
+                <span className="group-member-separator">•</span>
+              )}
+            </span>
+          ))}
+        </div>
 
-          <p>
-            Ett verktyg framtaget inom projektet för Innovatum Science Park med
-            fokus på Vårgårda industriområde. Plattformen prognostiserar och
-            visualiserar effektbehov (kW) i 15-minutersintervall med 14 dagars
-            samt 48 timmars framförhållning. Syftet är att hjälpa enskilda
-            företag och industriområdet som helhet att planera produktionen,
-            undvika kapacitetstoppar och minska elkostnaderna.
-          </p>
+        <div className="hero-grid">
+          <div className="landing-hero">
+            <h1>Effektprognos för industriområden</h1>
+
+            <p>
+              Ett verktyg framtaget inom projektet för Innovatum Science Park med
+              fokus på Vårgårda industriområde. Plattformen prognostiserar och
+              visualiserar effektbehov (kW) i 15-minutersintervall med 14 dagars
+              samt 48 timmars framförhållning. Syftet är att hjälpa enskilda
+              företag och industriområdet som helhet att planera produktionen,
+              undvika kapacitetstoppar och minska elkostnaderna.
+            </p>
+          </div>
+
+          <div className="partner-column">
+            <div className="partner-card">
+              <span className="partner-label">I samarbete med</span>
+
+              <div className="partner-logos">
+                <div className="partner-logo-slot">
+                  <Image
+                    src="/chalmers.jpg"
+                    alt="Chalmers tekniska högskola"
+                    width={240}
+                    height={240}
+                    className="partner-logo-chalmers"
+                    priority
+                  />
+                </div>
+
+                <div className="partner-divider" />
+
+                <div className="partner-logo-slot">
+                  <Image
+                    src="/flexel.png"
+                    alt="Flexel"
+                    width={260}
+                    height={140}
+                    className="partner-logo-flexel"
+                    priority
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div className="landing-section-wrapper">
