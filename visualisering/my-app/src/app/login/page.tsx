@@ -16,14 +16,7 @@ export default function SelectPage() {
         <h1 className="title">Välj</h1>
 
         <div className="form">
-          <button
-            onClick={() => router.push('/dashboard/foretag1/overview')}
-            className="button buttonPrimary"
-          >
-            Dashboard
-          </button>
-
-          <hr className="divider" />
+          
 
           <button
             onClick={() => handleSelectCompany('foretag1')}
