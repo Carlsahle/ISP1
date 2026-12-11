@@ -119,15 +119,14 @@ export default function LandingPage() {
             <div className="data-card">
               <h2>48 timmars detaljplanering</h2>
               <p>
-                Justerar prognosen inför produktionsdag med hänsyn till
-                väderprognoser och aktuella elpriser i 15-minutersintervall.
+                Justerar prognosen inför produktionsdag med hänsyn till aktuella elpriser i 15-minutersintervall.
               </p>
             </div>
 
             <div className="data-card">
               <h2>Flexibilitet och samverkan</h2>
               <p>
-                Gör det möjligt att simulera omfördelning av produktionsskift
+                Gör det möjligt att planera omfördelning av produktionsskift
                 (±15 % per timme) mellan företag för att kapa gemensamma
                 effekttoppar.
               </p>
