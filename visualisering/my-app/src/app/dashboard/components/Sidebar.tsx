@@ -2,11 +2,26 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 
 export default function Sidebar(){
     const pathname = usePathname();
-    const companyID = pathname.split("/")[2];
+    const routeCompanyID = pathname.split("/")[2];
+    const [companyID, setCompanyID] = useState(
+        routeCompanyID?.startsWith("foretag") ? routeCompanyID : ""
+    );
+
+    useEffect(() => {
+        if (routeCompanyID?.startsWith("foretag")) {
+            sessionStorage.setItem("selectedCompanyID", routeCompanyID);
+            setCompanyID(routeCompanyID);
+            return;
+        }
+
+        setCompanyID(sessionStorage.getItem("selectedCompanyID") || "");
+    }, [pathname]);
+
     let overviewClassName = "sidebar-link"
     let companyClassName = "sidebar-link"
 
@@ -27,13 +42,22 @@ export default function Sidebar(){
             </h1>
             <div>
                 
-                <Link className= {overviewClassName} href={`/dashboard/${companyID}/overview`} >
-                    <img src="/factory.svg"/>
+                {companyID && (
+                    <Link
+                        className={pathname === `/dashboard/${companyID}` ? "sidebar-active" : "sidebar-link"}
+                        href={`/dashboard/${companyID}`}
+                    >
+                        Informationssida
+                    </Link>
+                )}
+
+                <Link className={overviewClassName} href={companyID ? `/dashboard/${companyID}/overview` : "/login"} >
+                    <img src="/factory.svg" alt="" />
                     Översikt
                 </Link>
 
-                <Link className= {companyClassName} href={`/dashboard/${companyID}/company`}>
-                    <img src="/house.svg"/>
+                <Link className={companyClassName} href={companyID ? `/dashboard/${companyID}/company` : "/login"}>
+                    <img src="/house.svg" alt="" />
                     Mitt företag
                 </Link>
 

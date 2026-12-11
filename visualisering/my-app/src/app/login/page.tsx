@@ -7,6 +7,7 @@ export default function SelectPage() {
   const router = useRouter();
 
   const handleSelectCompany = (companyId: string) => {
+    sessionStorage.setItem('selectedCompanyID', companyId);
     router.push(`/dashboard/${companyId}`);
   };
 
@@ -16,8 +17,6 @@ export default function SelectPage() {
         <h1 className="title">Välj</h1>
 
         <div className="form">
-          
-
           <button
             onClick={() => handleSelectCompany('foretag1')}
             className="button"
