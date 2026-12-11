@@ -22,6 +22,17 @@ export default function EffectLineChart(props: EffectLineChartProps){
     const [days, setDays] = useState("14")
     const [day, setDay] = useState ("1")
 
+    const [visibleLines, setVisibleLines] = useState({power: true, w90: true, optimized_data: true, ownW90: true})
+
+    const handleLegendClick = (entry: any) => {
+    const key = entry.dataKey;
+
+    setVisibleLines({
+        ...visibleLines,
+        [key]: !visibleLines[key as keyof typeof visibleLines]
+        });
+    };
+
     let chartData=props.data48h
     let domain=[0,500];
     let ticks=[0,100,200,300,400,500];
@@ -57,13 +68,13 @@ export default function EffectLineChart(props: EffectLineChartProps){
                         <Label value="Effekt (kW)" angle={270} offset={0} position={"insideLeft"} />
                     </YAxis>
 
-                    <Tooltip/>
-                    <Legend verticalAlign="top" align="right" wrapperStyle={{ paddingTop: "5px" }}/>
-                    <Line dataKey={"optimized_data"} strokeWidth={3} type="monotone" dot={false} stroke={"green"} name="Optimerad effektanvädning" />
-                    <Line dataKey={"w90"} strokeWidth={3} type="monotone" dot={false} name="Övre prognos - 90%"/>
-                    <Line dataKey={"power"} strokeWidth={3} type="monotone" dot={false} stroke={"lightblue"} name="Förväntad effekt - prognostiserad elanvändning"/>
+                    <Tooltip formatter={(value) => [`${Number(value).toFixed(2)} kW`]}/>
+                    <Legend verticalAlign="top" align="right" wrapperStyle={{ paddingTop: "5px" }} onClick={handleLegendClick}/>
+                    <Line dataKey={"optimized_data"} hide={!visibleLines.optimized_data} strokeWidth={3} type="monotone" dot={false} stroke={"green"} name="Optimerad effektanvädning" />
+                    <Line dataKey={"w90"} hide={!visibleLines.w90} strokeWidth={3} type="monotone" dot={false} name="Övre prognos - 90%"/>
+                    <Line dataKey={"power"} hide={!visibleLines.power} strokeWidth={3} type="monotone" dot={false} stroke={"lightblue"} name="Förväntad effekt - prognostiserad elanvändning"/>
                     {props.overview &&
-                    <Line dataKey={"ownW90"} strokeWidth={3} type="monotone" dot={false} stroke={"orange"} name="Mitt företags effekt"/>
+                    <Line dataKey={"ownW90"} hide={!visibleLines.ownW90} strokeWidth={3} type="monotone" dot={false} stroke={"orange"} name="Mitt företags effekt"/>
                     }
                     <ReferenceLine x={props.data48h[props.currentTimeIndex].time} label={{value: "Aktuell tid", position: "insideTopRight", fill: "red"}} stroke="red" strokeWidth={2}/>
                     

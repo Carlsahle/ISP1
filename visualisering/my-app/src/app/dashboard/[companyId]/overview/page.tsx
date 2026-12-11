@@ -117,9 +117,9 @@ export default async function Overview({params,}: {params:Promise<{companyId: st
                     <h3>{totalCO_2.toFixed(2)} kg</h3>
                 </section>
                 <section className="data-card">
-                    <h2>Dagens CO₂e-ekvivalens</h2>
-                    <p>Motsvarande körsträcka med en utsläppsfaktor på 53,92 g CO₂/km</p>
-                    <h3>{Number((totalCO_2/0.005392).toPrecision(3))} km</h3>
+                    <h2>CO₂-jämförelse med dieselpersonbil</h2>
+                    <p>Utsläppsfaktor för ny dieselpersonbil: 167,73 g CO₂/km </p>
+                    <h3>{Number((totalCO_2/0.16773).toPrecision(4))} km</h3>
                 </section>
                 <section className="data-card">
                     <h2>Dagens besparing genom optimering</h2>
