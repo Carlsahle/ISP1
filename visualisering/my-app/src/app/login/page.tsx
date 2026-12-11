@@ -45,7 +45,7 @@ export default function SelectPage() {
         </div>
 
         <p className="footerText">
-          <Link href="/">Tillbaka</Link>
+          <Link href="/">Tillbaka till landningssidan</Link>
         </p>
       </div>
     </main>

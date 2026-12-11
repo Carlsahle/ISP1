@@ -37,6 +37,11 @@ export default function Sidebar(){
                     Mitt företag
                 </Link>
 
+                <Link className="sidebar-link" href="/login">
+                    <img src="/house.svg"/> 
+                    Tillbaka till väljar sidan
+                </Link>
+
             </div>
         </nav>
     )

@@ -55,9 +55,10 @@ export default function EffectLineChart(props: EffectLineChartProps){
     }
 
     return(
-        <div>
+        <div className="chart-panel">
             <DropDowns period={period} setPeriod={setPeriod} hours={hours} setHours={setHours} interval={interval} setInterval={setInterval} day={day} setDay={setDay} days={days} setDays={setDays}/>
-            <ResponsiveContainer width={"100%"} height={400}>
+            <div className="chart-container">
+                <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={visibleData} margin={{bottom:40, left:20}}>
             
                     <XAxis dataKey={"time"} tickFormatter={(time)=>time.slice(11,16)} niceTicks="auto">
@@ -79,8 +80,8 @@ export default function EffectLineChart(props: EffectLineChartProps){
                     <ReferenceLine x={props.data48h[props.currentTimeIndex].time} label={{value: "Aktuell tid", position: "insideTopRight", fill: "red"}} stroke="red" strokeWidth={2}/>
                     
                 </LineChart>
-            </ResponsiveContainer>
-
-        </div>    
+                </ResponsiveContainer>
+            </div>
+        </div>
     );
 }
