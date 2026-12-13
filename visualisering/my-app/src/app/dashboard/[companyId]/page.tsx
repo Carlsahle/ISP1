@@ -1,5 +1,3 @@
-import "../../globals.css"
-
 export default function Dashboard() {
   return (
     <div className="dashboard-content">
@@ -57,7 +55,7 @@ export default function Dashboard() {
         <div className="data-card">
           <h4>Så läses grafen</h4>
           <p className="card-copy">
-            Ovanför grafen går det att välja antal timmar och tidsintervall. Linjerna i grafen visar följande:
+            Ovanför grafen går det att välja antal timmar och tidsintervall, och uppe till höger går det att klicka på kurvorna för att filtrera vilka linjer som visas. Linjerna i grafen visar följande:
           </p>
           <div className="definition-list">
             <div className="legend-row">
