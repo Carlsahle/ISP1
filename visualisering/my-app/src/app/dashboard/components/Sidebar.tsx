@@ -52,12 +52,14 @@ export default function Sidebar(){
                 )}
 
                 <Link className={overviewClassName} href={companyID ? `/dashboard/${companyID}/overview` : "/login"} >
-                    
+                    <img src="/factory.svg" alt="" />
+
                     Översikt
                 </Link>
 
                 <Link className={companyClassName} href={companyID ? `/dashboard/${companyID}/company` : "/login"}>
-                    
+                    <img src="/house.svg" alt="" />
+
                     Mitt företag
                 </Link>
 

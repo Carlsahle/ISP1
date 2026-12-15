@@ -26,7 +26,7 @@ export default function Overview(){
                 <section className="data-card">
                     <h2>Energiförbrukning</h2>
                     <p>Total förbrukning</p>
-                    <h3>1200 kWh</h3>
+                    <h3>1200 KWh</h3>
                 </section>
             </section>
 
