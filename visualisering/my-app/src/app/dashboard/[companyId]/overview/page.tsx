@@ -68,17 +68,22 @@ export default async function Overview({params,}: {params:Promise<{companyId: st
 
                 <section className="data-card">
                     <h2>Effektpriser idag</h2>
-                    <div>
-                        <h4>2 kr/kW</h4>
-                        <p>06:00-11:00</p>
-                    </div>
-                    <div>
-                        <h4>1 kr/kW</h4>
-                        <p>11:00-19:00</p>
-                    </div>
-                    <div>
-                        <h4>0,5 kr/kW</h4>
-                        <p>19:00-06:00</p>
+                    
+                    <div className="price-list">
+                        <div>
+                            <h4>2 kr/kW</h4>
+                            <p>06:00–11:00</p>
+                        </div>
+                    
+                        <div>
+                            <h4>1 kr/kW</h4>
+                            <p>11:00–19:00</p>
+                        </div>
+                    
+                        <div>
+                            <h4>0,5 kr/kW</h4>
+                            <p>19:00–06:00</p>
+                        </div>
                     </div>
                 </section>
 

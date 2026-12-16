@@ -448,6 +448,17 @@ body {
   }
 }
 
+.price-list {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: center;
+}
+
+.price-list h4 {
+    margin-bottom:5px;
+}
+
 .landing-section-wrapper {
   margin-top: 60px;
 }
