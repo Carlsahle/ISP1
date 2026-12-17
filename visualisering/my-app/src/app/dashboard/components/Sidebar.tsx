@@ -1,4 +1,4 @@
-"use client"; /*Måste finnas*/
+"use client"; 
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -47,6 +47,7 @@ export default function Sidebar(){
                         className={pathname === `/dashboard/${companyID}` ? "sidebar-active" : "sidebar-link"}
                         href={`/dashboard/${companyID}`}
                     >
+                        <img src="/information.png" alt="" width={24} height={24} />
                         Informationssida
                     </Link>
                 )}

@@ -74,6 +74,7 @@ body {
   font-weight: bold;
   display: flex;
   flex-direction: row;
+  align-items: center;
   gap: 10px;
   color: white;
   margin: 16px;
@@ -87,6 +88,7 @@ body {
   font-weight: bold;
   display: flex;
   flex-direction: row;
+  align-items: center;
   gap: 10px;
   color: white;
   margin: 16px;
@@ -95,6 +97,14 @@ body {
   background-color: #2563EB;
   border-radius: 16px;
   text-decoration: none;
+}
+
+.sidebar-link img,
+.sidebar-active img {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  object-fit: contain;
 }
 
 .sidebar > div > .sidebar-link:last-child {
@@ -623,7 +633,6 @@ hr {
   color: #ffffff;
 }
 
-/* Dashboard viewport: vertical scrolling allowed, horizontal scrolling disabled */
 .dashboard-content {
   height: 100%;
   min-height: 0;
@@ -782,4 +791,12 @@ hr {
 .chart-controls,
 .data-cards {
   max-width: 100%;
+}
+
+.sidebar-link img,
+.sidebar-active img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    flex-shrink: 0;
 }
