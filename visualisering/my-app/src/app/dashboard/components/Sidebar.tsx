@@ -47,7 +47,7 @@ export default function Sidebar(){
                         className={pathname === `/dashboard/${companyID}` ? "sidebar-active" : "sidebar-link"}
                         href={`/dashboard/${companyID}`}
                     >
-                        <img src="/information.png" alt="" width={24} height={24} />
+                        <img src="/information.png" alt="" width={18} height={18} />
                         Informationssida
                     </Link>
                 )}

@@ -31,8 +31,27 @@ export default async function CompanyPage({
   await connection(); // Slutar med prerendering för att undivka fel med Date()
   const companyName = COMPANY_NAMES[companyId] || companyId;
 
-  const d14 = ["14d_20261206.csv", "14d_20261207.csv","14d_20261208.csv", "14d_20261209.csv", "14d_20261210.csv", "14d_20261211.csv","14d_20261212.csv", "14d_20261213.csv", "14d_20261214.csv", "14d_20261215.csv", "14d_20261216.csv", "14d_20261217.csv", "14d_20261218.csv"];
-  const h48 = ["48h_20261206.csv", "48h_20261207.csv"];
+  const d14 = [
+    "14d_20261218.csv",
+    "14d_20261219.csv",
+    "14d_20261220.csv",
+    "14d_20261221.csv",
+    "14d_20261222.csv",
+    "14d_20261223.csv",
+    "14d_20261224.csv",
+    "14d_20261225.csv",
+    "14d_20261226.csv",
+    "14d_20261227.csv",
+    "14d_20261228.csv",
+    "14d_20261229.csv",
+    "14d_20261230.csv",
+    "14d_20261231.csv",
+]; 
+  
+  const h48 = [
+    "48h_20261218.csv", 
+    "48h_20261219.csv"
+  ];
 
   const Data48h = await readForecast(companyId, h48, "48h", false);
   const Data48hOptimized = await readOptimization(companyId, h48, "48h", false);
@@ -86,17 +105,22 @@ export default async function CompanyPage({
 
         <section className="data-card">
             <h2>Effektpriser idag</h2>
-            <div>
-              <h4>2 kr/kW</h4>
-              <p>06:00-11:00</p>
-            </div>
-            <div>
-              <h4>1 kr/kW</h4>
-              <p>11:00-19:00</p>
-            </div>
-            <div>
-              <h4>0,5 kr/kW</h4>
-              <p>19:00-06:00</p>
+          
+            <div className="price-list">
+                <div>
+                    <h4>2 kr/kW</h4>
+                    <p>06:00–11:00</p>
+                </div>
+          
+                <div>
+                    <h4>1 kr/kW</h4>
+                    <p>11:00–19:00</p>
+                </div>
+          
+                <div>
+                    <h4>0,5 kr/kW</h4>
+                    <p>19:00–06:00</p>
+                </div>
             </div>
         </section>
 
